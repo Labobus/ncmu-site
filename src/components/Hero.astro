@@ -1,5 +1,5 @@
 ---
-import { ArrowLeft, ArrowRight } from '@lucide/astro';
+import { ArrowLeft, ArrowRight, Pause, Play } from '@lucide/astro';
 import { university, center } from '../settings';
 import { materials, href } from '../site';
 import Draft from './Draft.astro';
@@ -18,9 +18,10 @@ const slides = (await materials('projects')).filter(entry => entry.data.slide);
       <div class="controls" hidden>
         <button aria-label="Предыдущий слайд"><ArrowLeft size={17}/></button>
         <button aria-label="Следующий слайд"><ArrowRight size={17}/></button>
+        <button class="rotation" aria-label="Приостановить показ"><Pause size={15}/><Play size={15}/></button>
         <span class="count"><span class="counter">01</span> / {String(slides.length).padStart(2,'0')}</span>
       </div>
-      <div aria-live="polite">
+      <div class="captions">
         {slides.map((entry,i)=><a class="caption" hidden={i!==0} href={href(entry)}>{entry.data.draft && <Draft/>}{entry.data.slide}<ArrowRight size={15}/></a>)}
       </div>
     </div>
@@ -39,6 +40,41 @@ const slides = (await materials('projects')).filter(entry => entry.data.slide);
     });
     hero.querySelector('.counter')!.textContent = String(current+1).padStart(2,'0');
   }
-  hero.querySelector<HTMLElement>('.controls')!.hidden = images.length < 2;
-  hero.querySelectorAll('button').forEach((button,i)=>button.onclick=()=>change(i?1:-1));
+  if (images.length > 1) {
+    const controls = hero.querySelector<HTMLElement>('.controls')!;
+    const toggle = controls.querySelector<HTMLButtonElement>('.rotation')!;
+    const captions = hero.querySelector<HTMLElement>('.captions')!;
+    controls.hidden = false;
+    let paused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let timer: number | undefined;
+
+    function schedule() {
+      window.clearTimeout(timer);
+      const stopped = paused || document.hidden || captions.matches(':focus-within, :hover');
+      captions.setAttribute('aria-live', stopped ? 'polite' : 'off');
+      if (!stopped) timer = window.setTimeout(() => advance(1), 4000);
+    }
+
+    function advance(step: number) {
+      change(step);
+      schedule();
+    }
+
+    function setPaused(value: boolean) {
+      paused = value;
+      toggle.classList.toggle('paused', paused);
+      toggle.setAttribute('aria-label', paused ? 'Возобновить показ' : 'Приостановить показ');
+      schedule();
+    }
+
+    const [previous, next] = controls.querySelectorAll<HTMLButtonElement>('button');
+    previous.onclick = () => advance(-1);
+    next.onclick = () => advance(1);
+    toggle.onclick = () => setPaused(!paused);
+    captions.onmouseenter = captions.onmouseleave = schedule;
+    captions.addEventListener('focusin', schedule);
+    captions.addEventListener('focusout', () => window.setTimeout(schedule));
+    document.addEventListener('visibilitychange', schedule);
+    setPaused(paused);
+  }
 </script>

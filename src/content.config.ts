@@ -54,6 +54,11 @@ export const collections = {
     loader: loader('sections'),
     schema: z.strictObject({
       ...base, order: z.number().int(), summary: text.optional(),
+      homeSummary: text.optional(),
+      partners: z.array(z.strictObject({
+        name: text, url,
+        logo: text.regex(/^\/images\/[a-z0-9-]+\.(png|svg)$/).refine(path => existsSync('public' + path)),
+      })).optional(),
       menu: z.boolean().default(true), shortTitle: text.optional(),
     }),
   }),
@@ -105,6 +110,9 @@ export const collections = {
   }),
   news: defineCollection({
     loader: loader('news'),
-    schema: z.strictObject({ ...material, ...linked, date, categories: z.array(text).min(1) }),
+    schema: z.strictObject({
+      ...material, ...linked, date, categories: z.array(text).min(1),
+      gallery: z.array(image).default([]),
+    }),
   }),
 };

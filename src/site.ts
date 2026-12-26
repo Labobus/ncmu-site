@@ -13,6 +13,10 @@ export function href(entry: Material) {
   return '/' + catalogs[entry.collection] + '/' + slug(entry) + '/';
 }
 
+export function sectionHref(slug: string) {
+  return slug === 'team' ? '/about/#team' : '/' + slug + '/';
+}
+
 export async function sections(locale = 'ru') {
   const entries = await getCollection('sections', entry =>
     entry.id.startsWith(locale + '/') && visible(entry));
@@ -67,15 +71,5 @@ export async function detailPages(locale = 'ru') {
       params: { slug: section, id: slug(entry) },
       props: { entry, parent: parent.entry.data.title, related: [...related.get(entry)!] },
     };
-  });
-}
-
-export function filterData(entry: Material) {
-  if (entry.collection !== 'projects' && entry.collection !== 'publications') return;
-  const data = entry.data;
-  return JSON.stringify({
-    direction: data.research.map(ref => ref.id),
-    type: 'type' in data ? [data.type] : data.categories,
-    year: data.date ? [data.date.slice(0, 4)] : [],
   });
 }

@@ -1,5 +1,5 @@
 ---
 title: Новости
-order: 6
+order: 1
 draft: false
 ---

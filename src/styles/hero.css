@@ -23,6 +23,7 @@
 .controls {font-variant-numeric:tabular-nums}
 .controls button,.caption {background:#071d1caa;border:1px solid #ffffff50;border-radius:24px;height:36px;backdrop-filter:blur(8px)}
 .controls button {display:grid;place-items:center;width:36px}
+.rotation.paused svg:first-child,.rotation:not(.paused) svg:last-child {display:none}
 .caption {padding:0 14px}
 .controls button:hover,.caption:hover {background:var(--green)}
 .count {margin-left:4px;text-shadow:0 1px 3px #000}

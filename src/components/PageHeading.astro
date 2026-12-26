@@ -1,28 +1,13 @@
 ---
-import { sections } from '../site';
+import { sectionHref } from '../site';
 interface Props { title: string; parent?: string; section: string }
 const { title, parent, section } = Astro.props;
-const groups = [
-  ['about', 'team', 'cooperation', 'partners', 'contacts'],
-  ['research', 'projects', 'technologies', 'infrastructure'],
-  ['publications', 'patents', 'results'],
-];
-const group = groups.find(items => items.includes(section));
-const pages = await sections();
 ---
 <div class="page-heading">
   <nav aria-label="Хлебные крошки" class="crumbs">
     <a href="/">Главная</a>
-    {parent && <a href={'/' + section + '/'}>{parent}</a>}
+    {parent && <a href={sectionHref(section)}>{parent}</a>}
     <span aria-current="page">{title}</span>
   </nav>
   <h1 class="display">{title}</h1>
-  {!parent && group && <nav aria-label="По теме" class="subnav">
-    {group.map(slug => {
-      const item = pages.find(page => page.slug === slug);
-      return item && <a href={'/' + slug + '/'} aria-current={slug === section ? 'page' : undefined}>
-        {item.entry.data.shortTitle ?? item.entry.data.title}
-      </a>;
-    })}
-  </nav>}
 </div>

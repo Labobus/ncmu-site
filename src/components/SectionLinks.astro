@@ -1,0 +1,10 @@
+---
+import { sections } from '../site';
+
+const links = (await sections()).filter(({ entry }) => entry.data.menu);
+---
+{links.map(({ entry, slug }) => (
+  <a href={`/${slug}/`} aria-current={Astro.url.pathname.startsWith(`/${slug}/`) ? 'page' : undefined}>
+    {entry.data.shortTitle ?? entry.data.title}
+  </a>
+))}

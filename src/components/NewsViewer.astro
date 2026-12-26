@@ -1,0 +1,254 @@
+---
+import { ChevronLeft, ChevronRight, X } from '@lucide/astro';
+---
+<dialog id="news-viewer" aria-label="Просмотр фотографий">
+  <button type="button" class="close" aria-label="Закрыть просмотр" autofocus><X/></button>
+  <img alt="" draggable="false"/>
+  <div class="controls" hidden>
+    <button type="button" class="previous" aria-label="Предыдущая фотография"><ChevronLeft/></button>
+    <span aria-live="polite" aria-atomic="true"></span>
+    <button type="button" class="next" aria-label="Следующая фотография"><ChevronRight/></button>
+  </div>
+</dialog>
+
+<script>
+  const viewer = document.querySelector<HTMLDialogElement>('#news-viewer');
+  if (viewer?.showModal) {
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.news-cover, .news-gallery a'));
+    const photo = viewer.querySelector('img')!;
+    const counter = viewer.querySelector('span')!;
+    let index = 0;
+    let outgoing: HTMLImageElement | null = null;
+    let request = 0;
+    let entrance: Animation | undefined;
+
+    function clearTransition() {
+      entrance?.cancel();
+      photo.style.opacity = '';
+      outgoing?.remove();
+      outgoing = null;
+    }
+
+    let scale = 1;
+    let x = 0;
+    let y = 0;
+    let drag: PointerEvent | null = null;
+    let press: PointerEvent | null = null;
+    let lastTap: PointerEvent | null = null;
+    let swipe: Touch | null = null;
+    let previous: Touch[] = [];
+
+    function resetZoom() {
+      scale = 1;
+      x = y = 0;
+      swipe = null;
+      previous = [];
+      drag = null;
+      press = lastTap = null;
+      photo.classList.remove('zoomed', 'smooth-zoom');
+      photo.style.transform = '';
+    }
+
+    function show(i: number) {
+      const current = ++request;
+      index = (i + links.length) % links.length;
+      const link = links[index];
+      const fade = viewer!.open && photo.complete && photo.naturalWidth > 0 &&
+        matchMedia('(prefers-reduced-motion: no-preference)').matches;
+      if (fade && !photo.style.opacity) {
+        clearTransition();
+        outgoing = photo.cloneNode() as HTMLImageElement;
+        outgoing.alt = '';
+        outgoing.className = 'outgoing';
+        outgoing.style.transform = getComputedStyle(photo).transform;
+        photo.after(outgoing);
+      }
+      resetZoom();
+      photo.alt = link.querySelector('img')!.alt;
+      photo.src = link.href;
+      counter.textContent = `${index + 1} из ${links.length}`;
+      if (outgoing) {
+        // Сохраняем предыдущий кадр до готовности нового, даже при быстрых свайпах.
+        const layer = outgoing;
+        photo.style.opacity = '0';
+        photo.decode().then(() => {
+          if (current !== request) return;
+          photo.style.opacity = '';
+          const timing = { duration: 280, easing: 'ease-in-out' };
+          entrance = photo.animate([{ opacity: 0 }, { opacity: 1, offset: 0.8 }], timing);
+          const animation = layer.animate([{ opacity: 1, offset: 0.2 }, { opacity: 0 }], timing);
+          animation.onfinish = () => {
+            layer.remove();
+            if (outgoing === layer) outgoing = null;
+          };
+        }).catch(() => {
+          if (current !== request) return;
+          clearTransition();
+        });
+      }
+    }
+
+    links.forEach((link, i) => {
+      link.setAttribute('aria-haspopup', 'dialog');
+      link.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        show(i);
+        viewer.showModal();
+      });
+    });
+
+    viewer.querySelector('.close')!.addEventListener('click', () => viewer.close());
+    viewer.addEventListener('close', () => {
+      request++;
+      clearTransition();
+    });
+    viewer.addEventListener('click', event => {
+      if (event.target === viewer) viewer.close();
+    });
+    if (links.length > 1) {
+      viewer.querySelector('.controls')!.removeAttribute('hidden');
+      viewer.querySelector('.previous')!.addEventListener('click', () => show(index - 1));
+      viewer.querySelector('.next')!.addEventListener('click', () => show(index + 1));
+      viewer.addEventListener('keydown', event => {
+        if (event.key === 'ArrowLeft') show(index - 1);
+        if (event.key === 'ArrowRight') show(index + 1);
+      });
+    }
+
+    function distance(a: Touch, b: Touch) {
+      return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+    }
+
+    function clampOffset(value: number, size: number, viewport: number) {
+      const limit = Math.max(0, (size * scale - viewport) / 2);
+      return Math.max(-limit, Math.min(limit, value));
+    }
+
+    function zoomAt(factor: number, clientX: number, clientY: number) {
+      const next = Math.max(1, Math.min(5, scale * factor));
+      // Удерживаем точку под курсором или между пальцами.
+      x += (clientX - viewer!.clientWidth / 2 - x) * (1 - next / scale);
+      y += (clientY - viewer!.clientHeight / 2 - y) * (1 - next / scale);
+      scale = next;
+    }
+
+    function applyTransform() {
+      photo.classList.remove('smooth-zoom');
+      x = clampOffset(x, photo.offsetWidth, viewer!.clientWidth);
+      y = clampOffset(y, photo.offsetHeight, viewer!.clientHeight);
+      photo.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+      photo.classList.toggle('zoomed', scale > 1);
+    }
+
+    viewer.addEventListener('wheel', event => {
+      if (event.ctrlKey || event.metaKey || !event.deltaY) return;
+      event.preventDefault();
+      lastTap = null;
+      const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16
+        : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? viewer.clientHeight : 1;
+      zoomAt(Math.exp(-event.deltaY * unit * 0.002), event.clientX, event.clientY);
+      applyTransform();
+    }, { passive: false });
+
+    photo.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0) {
+        press = lastTap = null;
+        return;
+      }
+      press = event;
+      if (event.pointerType !== 'mouse' || scale <= 1) return;
+      photo.setPointerCapture(event.pointerId);
+      drag = event;
+    });
+    photo.addEventListener('pointermove', event => {
+      if (press && Math.hypot(event.clientX - press.clientX, event.clientY - press.clientY) > 10) {
+        press = lastTap = null;
+      }
+      if (drag?.pointerId !== event.pointerId || !(event.buttons & 1)) return;
+      x += event.clientX - drag.clientX;
+      y += event.clientY - drag.clientY;
+      drag = event;
+      applyTransform();
+    });
+    photo.addEventListener('pointercancel', () => { press = lastTap = null; });
+    photo.addEventListener('pointerup', event => {
+      const start = press;
+      press = null;
+      if (!start || start.pointerId !== event.pointerId || event.timeStamp - start.timeStamp > 350) return;
+      if (lastTap && lastTap.pointerType === event.pointerType &&
+          event.timeStamp - lastTap.timeStamp < 350 &&
+          Math.hypot(event.clientX - lastTap.clientX, event.clientY - lastTap.clientY) < 24) {
+        lastTap = null;
+        if (scale > 1) resetZoom();
+        else {
+          zoomAt(2, event.clientX, event.clientY);
+          applyTransform();
+        }
+        photo.classList.add('smooth-zoom');
+      } else {
+        lastTap = event;
+      }
+    });
+    photo.addEventListener('lostpointercapture', () => { drag = null; });
+
+    viewer.addEventListener('touchstart', event => {
+      if (event.target !== photo && !previous.length) return;
+      previous = Array.from(event.touches);
+      if (previous.length > 1) press = lastTap = null;
+      swipe = previous.length === 1 && scale === 1 ? previous[0] : null;
+    }, { passive: true });
+
+    viewer.addEventListener('touchmove', event => {
+      if (!previous.length) return;
+      if (event.cancelable) event.preventDefault();
+      const touches = Array.from(event.touches);
+      const [a, b] = previous;
+      const [c, d] = touches;
+      previous = touches;
+      if (b && d) {
+        zoomAt(distance(c, d) / Math.max(1, distance(a, b)),
+          (a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2);
+        x += (c.clientX + d.clientX - a.clientX - b.clientX) / 2;
+        y += (c.clientY + d.clientY - a.clientY - b.clientY) / 2;
+      } else if (scale > 1) {
+        x += c.clientX - a.clientX;
+        y += c.clientY - a.clientY;
+      } else return;
+      applyTransform();
+    }, { passive: false });
+
+    viewer.addEventListener('touchcancel', () => { swipe = null; previous = []; });
+    viewer.addEventListener('touchend', event => {
+      previous = Array.from(event.touches);
+      if (!swipe) return;
+      const end = event.changedTouches[0];
+      const dx = end.clientX - swipe.clientX;
+      const dy = end.clientY - swipe.clientY;
+      swipe = null;
+      if (links.length > 1 && Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        show(index + (dx < 0 ? 1 : -1));
+      }
+    });
+    window.addEventListener('resize', resetZoom);
+  }
+</script>
+
+<style>
+  :global(html:has(#news-viewer[open])) {overflow:hidden}
+  :global(.news-cover[aria-haspopup]), :global(.news-gallery a[aria-haspopup]) {cursor:zoom-in}
+  dialog {margin:auto;background:transparent;color:white;max-width:none;max-height:none}
+  dialog[open] {display:grid;place-items:center;width:100%;height:100dvh;overflow:clip}
+  dialog::backdrop {background:rgb(8 19 26 / 92%)}
+  img {grid-area:1/1;max-width:94vw;max-height:calc(100dvh - 144px);border-radius:var(--round);touch-action:none;user-select:none}
+  img.outgoing {pointer-events:none}
+  img.zoomed {cursor:grab}
+  img.zoomed:active {cursor:grabbing}
+  @media (prefers-reduced-motion:no-preference) {
+    img.smooth-zoom {transition:transform 280ms ease-in-out}
+  }
+  button {display:grid;place-items:center;width:var(--target);height:var(--target);border-radius:50%;background:#23323de6}
+  button:hover {background:var(--green)}
+  .close {position:fixed;z-index:1;top:14px;right:var(--gutter)}
+  .controls {position:fixed;background:#142029cc;border-radius:24px;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:18px;font-size:.875rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+</style>

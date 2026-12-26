@@ -2,36 +2,27 @@
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import ProjectGrid from '../components/ProjectGrid.astro';
-import { ArrowUpRight, ArrowRight, Plus, Sprout, ScanEye, Activity } from '@lucide/astro';
+import { ArrowRight, Sprout, ScanEye, Activity } from '@lucide/astro';
 import Listing from '../components/Listing.astro';
 import Draft from '../components/Draft.astro';
-import { sections, materials, href } from '../site';
 import { about } from '../settings';
+import { sections, materials, href } from '../site';
 
 const icons = { sprout: Sprout, vision: ScanEye, activity: Activity };
 const directions = await materials('research');
-const tools = await materials('technologies');
-const results = (await materials('projects')).filter(({data}) => data.result);
-const news = (await materials('news')).slice(0, 3);
+const news = (await materials('news')).slice(0, 6);
 const pages = await sections();
 const facility = pages.find(page => page.slug === 'infrastructure')?.entry.data;
-const cooperation = pages.find(page => page.slug === 'cooperation')?.entry.data;
+const contacts = pages.find(page => page.slug === 'contacts')?.entry.data;
 ---
 <Base>
   <Hero/>
-  <section class="wrap section" id="projects">
-    <div class="section-title"><h2 class="display">Ключевые проекты</h2><a class="link" href="/projects/">Все проекты <ArrowRight size={16}/></a></div>
-    <ProjectGrid/>
-  </section>
-  <section class="wrap section border-t border-black/10" id="about">
-    <div class="split">
-      <h2 class="eyebrow">О центре</h2>
-      <div>
-        <p class="lead">{about}</p>
-        <a class="link" href="/team/">Команда центра <ArrowRight size={18}/></a>
-      </div>
+  <section class="wrap section" id="research">
+    <div class="section-title">
+      <h2 class="display"><a href="/research/">Научные направления</a></h2>
+      <a class="link" href="/about/">Подробнее о центре <ArrowRight size={16}/></a>
     </div>
-    <h2 class="display mt-10 mb-5"><a href="/research/">Научные направления</a></h2>
+    <p class="mb-8 text-base leading-[1.55] sm:text-lg sm:leading-[1.55]">{about}</p>
     <div class="columns-three">
       {directions.map(entry => {
         const Icon = icons[entry.data.icon ?? 'sprout'];
@@ -40,38 +31,35 @@ const cooperation = pages.find(page => page.slug === 'cooperation')?.entry.data;
       })}
     </div>
   </section>
-  <section class="wrap section split">
-    <h2 class="display"><a href="/technologies/">Технологии и разработки</a></h2>
-    <div>{tools.map((tool,i)=><details class="tool" open={!i}>
-      <summary>{tool.data.draft && <Draft/>}{tool.data.title}<Plus/></summary><p>{tool.data.summary}</p><a class="link" href={href(tool)}>О разработке <ArrowRight size={18}/></a>
-    </details>)}</div>
+  <section class="wrap section border-t border-black/10" id="projects">
+    <div class="section-title"><h2 class="display">Ключевые проекты</h2><a class="link" href="/projects/">Все проекты <ArrowRight size={16}/></a></div>
+    <ProjectGrid/>
   </section>
-  {results.length > 0 && <section class="dark">
-    <div class="wrap section">
-      {results[0].data.stage && results.every(entry => entry.data.stage === results[0].data.stage) &&
-        <p class="eyebrow mb-6">{results[0].data.stage}</p>}
-      <h2 class="display mb-6"><a href="/results/">Результаты исследований</a></h2>
-      <div class="columns-three">
-        {results.map(entry=><div>{entry.data.draft && <Draft/>}<small>{entry.data.code}</small><p>{entry.data.result}</p>
-        <a class="link" href={href(entry)} aria-label={entry.data.title}>К проекту <ArrowUpRight size={18}/></a></div>)}
-      </div>
+  {facility && <section class="wrap section border-t border-black/10">
+    <div class="section-title">
+      <h2 class="display">{facility.draft && <Draft/>}{facility.title}</h2>
+      <a class="link" href="/infrastructure/">Подробнее об инфраструктуре <ArrowRight size={16}/></a>
+    </div>
+    <div class="facility">
+      {facility.image && <img src={facility.image.src} width="1536" height="1024" loading="lazy" alt={facility.image.alt}/>}
+      <p>{facility.homeSummary ?? facility.summary}</p>
     </div>
   </section>}
-  {facility && <section class="wrap section facility">
-    {facility.image && <img src={facility.image.src} width="1536" height="1024" loading="lazy" alt={facility.image.alt}/>}
-    <div>{facility.draft && <Draft/>}<h2 class="display">{facility.title}</h2>
-      <p>{facility.summary}</p>
-      <a class="link" href="/infrastructure/">Измерительные системы <ArrowRight size={18}/></a></div>
-  </section>}
-  <section class="wrap section split border-t border-black/20">
-    <div><h2 class="display">Последние новости</h2><a class="link" href="/news/">Все новости <ArrowRight size={18}/></a></div>
+  <section class="wrap section latest-news border-t border-black/10">
+    <div class="section-title">
+      <h2 class="display">Последние новости</h2>
+      <a class="link" href="/news/">Все новости <ArrowRight size={16}/></a>
+    </div>
     <Listing compact entries={news}/>
   </section>
-  {cooperation && <section class="tint">
-    <div class="wrap section split">
-      <h2 class="eyebrow">{cooperation.draft && <Draft/>}{cooperation.title}</h2>
-      <div><p class="lead">{cooperation.summary}</p>
-        <a class="action mt-8" href="/cooperation/">Форматы сотрудничества <ArrowUpRight size={20}/></a></div>
+  {contacts?.summary && <section class="cooperation">
+    <div class="wrap section">
+      <div>
+        {contacts.draft && <Draft/>}
+        <h2 class="display">Сотрудничество</h2>
+        <p>{contacts.summary}</p>
+      </div>
+      <a class="action" href="/contacts/#cooperation">Форматы сотрудничества <ArrowRight size={18}/></a>
     </div>
   </section>}
 </Base>

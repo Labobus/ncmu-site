@@ -1,0 +1,54 @@
+---
+import { render } from 'astro:content';
+import { ChevronLeft, ChevronRight } from '@lucide/astro';
+import Base from '../../layouts/Base.astro';
+import PageHeading from '../../components/PageHeading.astro';
+import Draft from '../../components/Draft.astro';
+import Listing from '../../components/Listing.astro';
+import { materials, sections } from '../../site';
+
+export async function getStaticPaths() {
+  const section = (await sections()).find(item => item.slug === 'news');
+  if (!section) return [];
+  const news = await materials('news');
+  const size = 10;
+  const count = Math.max(1, Math.ceil(news.length / size));
+  return Array.from({ length: count }, (_, index) => ({
+    params: { page: index ? 'page/' + (index + 1) : undefined },
+    props: {
+      entry: section.entry, current: index + 1, count,
+      entries: news.slice(index * size, (index + 1) * size),
+    },
+  }));
+}
+
+const { entry, current, count, entries } = Astro.props;
+const { title, summary, draft } = entry.data;
+const { Content } = await render(entry);
+const pageUrl = (n: number) => n === 1 ? '/news/' : `/news/page/${n}/`;
+---
+<Base title={current === 1 ? title : `${title} — страница ${current}`} description={summary}>
+  <article class="wrap internal">
+    <PageHeading title={title} section="news"/>
+    {draft && <Draft/>}
+    {summary && <p class="intro-text">{summary}</p>}
+    <Listing compact entries={entries}/>
+    {count > 1 && <nav aria-label="Страницы новостей" class="pagination">
+      {current > 1 && <a rel="prev" href={pageUrl(current - 1)} aria-label="Предыдущая страница"><ChevronLeft size={18}/></a>}
+      {Array.from({ length: count }, (_, i) => i + 1).map(n =>
+        n === current
+          ? <span aria-current="page">{n}</span>
+          : <a href={pageUrl(n)} aria-label={`Страница ${n}`}>{n}</a>
+      )}
+      {current < count && <a rel="next" href={pageUrl(current + 1)} aria-label="Следующая страница"><ChevronRight size={18}/></a>}
+    </nav>}
+    <div class="article max-w-3xl"><Content/></div>
+  </article>
+</Base>
+
+<style>
+  .pagination {display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:36px}
+  .pagination > * {display:grid;place-items:center;min-width:var(--target);min-height:var(--target);border:1px solid var(--line);border-radius:var(--round);font-size:.875rem;font-weight:600}
+  .pagination a:hover {color:var(--green);border-color:currentColor;background:var(--mist)}
+  .pagination [aria-current] {background:var(--green);border-color:var(--green);color:white}
+</style>

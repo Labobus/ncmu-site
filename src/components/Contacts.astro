@@ -1,0 +1,33 @@
+---
+import { contacts, mapAddress, phoneHref } from '../settings';
+
+interface Props {
+  summary?: string;
+}
+
+const { summary } = Astro.props;
+const address = encodeURIComponent(mapAddress);
+---
+<div class="contacts">
+  <div>
+    {summary && <p class="intro-text">{summary}</p>}
+    <dl class="contact-list">
+      <div>
+        <dt>Адрес</dt>
+        <dd>
+          {contacts.address}<br/>
+          <a class="underline underline-offset-4" href={`https://www.google.com/maps/search/?api=1&query=${address}`}>Открыть в Google Maps</a>
+        </dd>
+      </div>
+      <div><dt>Телефон</dt><dd><a href={phoneHref}>{contacts.phone}</a>, внутренний {contacts.extension}</dd></div>
+      <div><dt>Электронная почта</dt><dd><a href={'mailto:' + contacts.email}>{contacts.email}</a></dd></div>
+    </dl>
+    <div class="article"><slot /></div>
+  </div>
+  <iframe
+    title={`Лаборатория на Google Maps — ${contacts.address}`}
+    src={`https://www.google.com/maps?q=${address}&hl=ru&z=17&output=embed`}
+    loading="lazy"
+    allowfullscreen
+  ></iframe>
+</div>

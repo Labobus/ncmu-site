@@ -1,4 +1,5 @@
 ---
+import NewsViewer from '../../components/NewsViewer.astro';
 import { render } from 'astro:content';
 import PageHeading from '../../components/PageHeading.astro';
 import ProjectMedia from '../../components/ProjectMedia.astro';
@@ -23,10 +24,14 @@ const { Content } = await render(entry);
     {data.draft && <Draft/>}
     <div class="reading">
     <div class="article">
-      {data.image && <img class="cover" src={data.image.src} alt={data.image.alt} />}
+      {entry.collection === 'news' && data.source &&
+        <p class="news-credit"><a href={data.source}>Медиапортал ДГТУ ↗</a></p>}
+      {data.image && (entry.collection === 'news'
+        ? <a class="news-cover" href={data.image.src}><img class="cover" src={data.image.src} alt={data.image.alt}/></a>
+        : <img class="cover" src={data.image.src} alt={data.image.alt}/>)}
       {'code' in data && <small>{data.code}{(data.categories.length || data.date) ? ' · ' : ''}</small>}
       <Metadata entry={entry}/>
-      <p class="intro-text">{data.summary}</p>
+      {entry.collection !== 'news' && <p class="intro-text">{data.summary}</p>}
       {'authors' in data && <p>{data.authors.join(', ')}</p>}
       {'journal' in data && <p>{data.journal}</p>}
       {'doi' in data && data.doi && <p><a href={'https://doi.org/' + data.doi}>DOI {data.doi}</a></p>}
@@ -34,10 +39,20 @@ const { Content } = await render(entry);
       {'email' in data && data.email && <p><a href={'mailto:' + data.email}>{data.email}</a></p>}
       {'website' in data && data.website && <p><a href={data.website}>Сайт партнёра ↗</a></p>}
       {'model' in data && data.model && <p>Модель {data.model}</p>}
-      <Content/>
+      {entry.collection === 'news' ? <>
+        <div class="news-body"><Content/></div>
+        {entry.data.gallery.length > 0 && <section>
+          <h2>Фотогалерея</h2>
+          <div class="news-gallery">
+            {entry.data.gallery.map(photo => (
+              <a href={photo.src}><img src={photo.src} alt={photo.alt} loading="lazy"/></a>
+            ))}
+          </div>
+        </section>}
+      </> : <Content/>}
       {entry.collection === 'projects' && <ProjectMedia data={entry.data}/>}
       {'result' in data && data.result && <><h2 id="result">Результаты исследования{data.stage && " · " + data.stage}</h2><p>{data.result}</p></>}
-      {data.source && <p><a href={data.source}>Источник ↗</a></p>}
+      {entry.collection !== 'news' && data.source && <p><a href={data.source}>Источник ↗</a></p>}
     </div>
     {groups.length > 0 && <aside aria-label="Связанные материалы">
       {groups.map(group => <section>
@@ -48,4 +63,5 @@ const { Content } = await render(entry);
     </aside>}
     </div>
   </article>
+  {entry.collection === "news" && <NewsViewer/>}
 </Base>

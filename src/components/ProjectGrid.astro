@@ -1,18 +1,18 @@
 ---
-import Draft from './Draft.astro';
-import { href, materials, filterData } from '../site';
 import { ArrowRight } from '@lucide/astro';
+import Draft from './Draft.astro';
+import { href, materials } from '../site';
 const entries = await materials('projects');
 ---
 <div class="project-grid">
   {entries.map(entry =>
-    <a data-filters={filterData(entry)} class="project" href={href(entry)}>
+    <a class="project" href={href(entry)}>
       <div class="photo"><img alt="" loading="lazy" src={entry.data.image.src} /></div>
       <div class="project-body">
-        {entry.data.draft && <Draft/>}<small>{entry.data.code}</small>
+        {entry.data.draft && <Draft/>}
         <h3>{entry.data.title}</h3>
         <p>{entry.data.summary}</p>
-        <span class="link">Подробнее <ArrowRight size={15}/></span>
+        <span class="link">Подробнее <ArrowRight size={15} aria-hidden="true"/></span>
       </div>
     </a>
   )}
