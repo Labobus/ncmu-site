@@ -3,7 +3,6 @@ title: Машинное зрение для 3D-печати металлом
 order: 2
 code: FZNE-2025-0007
 draft: false
-research: [ru/vision]
 slide: Лазерное плавление
 image:
   src: /images/laser.webp

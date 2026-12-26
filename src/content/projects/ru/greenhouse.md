@@ -3,7 +3,6 @@ title: Свет и питание растений в теплицах
 order: 1
 code: НЦМУ
 draft: false
-research: [ru/agriculture]
 slide: Фитоосвещение
 image:
   src: /images/plants.webp

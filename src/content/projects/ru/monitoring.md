@@ -3,7 +3,6 @@ title: Мониторинг станков с ЧПУ
 order: 3
 code: FZNE-2025-0008
 draft: false
-research: [ru/machining]
 image:
   src: /images/monitor.webp
   alt: Анализ сигналов станка

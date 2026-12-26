@@ -4,7 +4,7 @@ import { z } from 'astro/zod';
 import { existsSync } from 'node:fs';
 import type { Catalog } from './catalogs';
 
-function loader(name: Catalog | 'sections') {
+function loader(name: Catalog | 'sections' | 'research') {
   return glob({
     base: './src/content/' + name,
     pattern: '*/*.md',
@@ -37,24 +37,15 @@ const material = {
   date: date.optional(),
   source: url.optional(),
 };
-const research = z.array(reference('research'));
 const projects = z.array(reference('projects'));
 const team = z.array(reference('team')).default([]);
-const technologies = z.array(reference('technologies')).default([]);
-const linked = { projects: projects.default([]), research: research.default([]) };
-const output = {
-  ...material,
-  date,
-  authors: z.array(text).min(1),
-  ...linked, team, technologies,
-};
 
 export const collections = {
   sections: defineCollection({
     loader: loader('sections'),
     schema: z.strictObject({
       ...base, order: z.number().int(), summary: text.optional(),
-      homeSummary: text.optional(),
+      description: text.optional(), homeSummary: text.optional(),
       partners: z.array(z.strictObject({
         name: text, url,
         logo: text.regex(/^\/images\/[a-z0-9-]+\.(png|svg)$/).refine(path => existsSync('public' + path)),
@@ -69,14 +60,10 @@ export const collections = {
       icon: z.enum(['sprout', 'vision', 'activity']).optional(),
     }),
   }),
-  technologies: defineCollection({
-    loader: loader('technologies'),
-    schema: z.strictObject({ ...material, ...linked, team }),
-  }),
   projects: defineCollection({
     loader: loader('projects'),
     schema: z.strictObject({
-      ...material, code: text, image, research: research.min(1),
+      ...material, code: text, image,
       team,
       photos: z.array(image).default([]),
       charts: z.array(image).default([]),
@@ -90,11 +77,12 @@ export const collections = {
   }),
   publications: defineCollection({
     loader: loader('publications'),
-    schema: z.strictObject({ ...output, date: z.union([date, z.string().regex(/^\d{4}$/)]), type: text, journal: text, doi: text.regex(/^10\.\d{4,9}\/\S+$/).optional() }),
-  }),
-  patents: defineCollection({
-    loader: loader('patents'),
-    schema: z.strictObject({ ...output, number: text, holder: text }),
+    schema: z.strictObject({
+      ...material, date: z.union([date, z.string().regex(/^\d{4}$/)]),
+      authors: z.array(text).min(1), type: text, journal: text,
+      doi: text.regex(/^10\.\d{4,9}\/\S+$/).optional(),
+      projects: projects.default([]), team,
+    }),
   }),
   team: defineCollection({
     loader: loader('team'),
@@ -102,16 +90,12 @@ export const collections = {
   }),
   equipment: defineCollection({
     loader: loader('equipment'),
-    schema: z.strictObject({ ...material, ...linked, technologies, model: text.optional() }),
-  }),
-  partners: defineCollection({
-    loader: loader('partners'),
-    schema: z.strictObject({ ...material, projects: projects.default([]), website: url.optional() }),
+    schema: z.strictObject({ ...material, projects: projects.default([]), model: text.optional() }),
   }),
   news: defineCollection({
     loader: loader('news'),
     schema: z.strictObject({
-      ...material, ...linked, date, categories: z.array(text).min(1),
+      ...material, projects: projects.default([]), date, categories: z.array(text).min(1),
       gallery: z.array(image).default([]),
     }),
   }),

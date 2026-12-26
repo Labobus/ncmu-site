@@ -27,7 +27,7 @@ const { title, summary, draft } = entry.data;
 const { Content } = await render(entry);
 const pageUrl = (n: number) => n === 1 ? '/news/' : `/news/page/${n}/`;
 ---
-<Base title={current === 1 ? title : `${title} — страница ${current}`} description={summary}>
+<Base title={current === 1 ? title : `${title} — страница ${current}`} description={`${entry.data.description ?? summary ?? title} Страница ${current} из ${count}.`}>
   <article class="wrap internal">
     <PageHeading title={title} section="news"/>
     {draft && <Draft/>}

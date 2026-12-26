@@ -2,7 +2,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import { catalogs, type Catalog } from './catalogs';
 
 export type Material = CollectionEntry<Catalog>;
-const visible = ({ data }: Material | CollectionEntry<'sections'>) =>
+const visible = ({ data }: Material | CollectionEntry<'sections' | 'research'>) =>
   import.meta.env.DEV || !data.draft;
 
 export function slug({ id }: { id: string }) {
@@ -24,12 +24,12 @@ export async function sections(locale = 'ru') {
     .map(entry => ({ entry, slug: slug(entry) }));
 }
 
-export async function materials<C extends Catalog>(name: C, locale = 'ru') {
+export async function materials<C extends Catalog | 'research'>(name: C, locale = 'ru') {
   const entries = await getCollection(name, entry => entry.id.startsWith(locale + '/') && visible(entry));
   return entries.sort((a, b) => {
     const byDate = (b.data.date ?? '').localeCompare(a.data.date ?? '');
     const byOrder = a.data.order - b.data.order;
-    return (['news', 'publications', 'patents'].includes(name) ? byDate || byOrder : byOrder)
+    return (['news', 'publications'].includes(name) ? byDate || byOrder : byOrder)
       || a.id.localeCompare(b.id);
   });
 }
@@ -45,8 +45,6 @@ export async function detailPages(locale = 'ru') {
     const { data } = entry;
     const refs = [
       ...('team' in data ? data.team : []),
-      ...('technologies' in data ? data.technologies : []),
-      ...('research' in data ? data.research : []),
       ...('projects' in data ? data.projects : []),
     ];
     for (const ref of refs) {

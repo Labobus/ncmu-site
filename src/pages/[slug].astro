@@ -22,7 +22,7 @@ const { slug } = Astro.params;
 const catalog = (Object.keys(catalogs) as Catalog[]).find(key => catalogs[key] === slug);
 const { Content } = await render(entry);
 ---
-<Base title={entry.data.title} description={entry.data.summary}>
+<Base title={entry.data.title} description={entry.data.description ?? entry.data.summary ?? entry.data.title}>
   <article class="wrap internal">
     <PageHeading title={entry.data.title} section={slug}/>
     {entry.data.draft && <Draft/>}
@@ -31,7 +31,6 @@ const { Content } = await render(entry);
     ) : <>
       {entry.data.summary && <p class="intro-text">{entry.data.summary}</p>}
       {catalog === 'projects' ? <ProjectGrid/> : catalog && <Listing entries={await materials(catalog)}/>}
-      {slug === 'results' && <Listing results entries={(await materials('projects')).filter(item => item.data.result)}/>}
       {slug === 'search' && <Search/>}
       {slug === 'about'
         ? <About data={entry.data}><Content /></About>

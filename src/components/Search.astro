@@ -19,7 +19,6 @@ const articles = (await detailPages()).map(({ props: {entry, parent} }) => {
     'authors' in d && d.authors,
     'journal' in d && [d.journal, d.type, d.doi],
     'email' in d && d.email, 'model' in d && d.model,
-    'number' in d && [d.number, d.holder],
   ].flat().filter(Boolean).join(' ');
   return { title: d.title, summary: d.summary, text, url: href(entry), parent, draft: d.draft };
 });
@@ -64,7 +63,7 @@ const pages = (await sections()).filter(page => page.slug !== 'search' && page.s
       const row = document.createElement('div');
       row.className = 'news';
       const label = document.createElement('small');
-      label.textContent = item.parent + (item.draft ? ' · Черновик' : '');
+      label.textContent = item.parent + (import.meta.env.DEV && item.draft ? ' · Черновик' : '');
       const title = document.createElement('h2');
       const link = document.createElement('a');
       link.href = item.url;

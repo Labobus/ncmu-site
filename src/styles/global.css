@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "@fontsource-variable/inter";
+@import "./fonts.css";
 @import "./tokens.css";
 @import "./hero.css";
 @import "./internal.css";
@@ -115,3 +115,6 @@ footer address svg {color:var(--green)}
 }
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.skip {position:fixed;top:10px;left:10px;z-index:10;padding:10px;background:white;color:var(--forest)}
+.skip:not(:focus) {transform:translateY(-150%)}

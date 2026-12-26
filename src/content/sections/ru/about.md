@@ -2,6 +2,7 @@
 title: О центре
 order: 0
 draft: false
+description: Цели и задачи НЦМУ «Агроинженерия будущего», исследователи ДГТУ и партнёры центра.
 image:
   src: /images/naumov.png
   alt: Иван Иванович Наумов

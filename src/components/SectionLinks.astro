@@ -2,9 +2,14 @@
 import { sections } from '../site';
 
 const links = (await sections()).filter(({ entry }) => entry.data.menu);
+function current(slug: string) {
+  const section = `/${slug}/`;
+  if (Astro.url.pathname === section) return 'page';
+  if (Astro.url.pathname.startsWith(section)) return 'location';
+}
 ---
 {links.map(({ entry, slug }) => (
-  <a href={`/${slug}/`} aria-current={Astro.url.pathname.startsWith(`/${slug}/`) ? 'page' : undefined}>
+  <a href={`/${slug}/`} aria-current={current(slug)}>
     {entry.data.shortTitle ?? entry.data.title}
   </a>
 ))}

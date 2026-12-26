@@ -3,25 +3,25 @@ import { href, type Material } from '../site';
 import Metadata from './Metadata.astro';
 import Draft from './Draft.astro';
 import { ArrowUpRight } from '@lucide/astro';
-interface Props { entries: Material[]; results?: boolean; compact?: boolean }
-const { entries, results, compact } = Astro.props;
+interface Props { entries: Material[]; compact?: boolean }
+const { entries, compact } = Astro.props;
 ---
 <div class:list={['listing', {compact}]}>
   {entries.map(entry => <div class="news">
     {compact && entry.data.image && (
       <div class="news-thumbnail">
-        <img src={entry.data.image.src} alt={entry.data.image.alt} loading="lazy"/>
+        <img decoding="async" src={import.meta.env.DEV ? entry.data.image.src : '/thumbs' + entry.data.image.src + '.webp'} alt={entry.data.image.alt} loading="lazy"/>
       </div>
     )}
     <div>
       <div>
         {entry.data.draft && <Draft/>}
-        {results && 'code' in entry.data ? <small>{entry.data.code}{entry.data.stage && ' · ' + entry.data.stage}</small> : <Metadata entry={entry}/>}
-        <h2><a href={href(entry) + (results ? '#result' : '')}>{entry.data.title}<ArrowUpRight aria-hidden="true"/></a></h2>
+        <Metadata entry={entry}/>
+        <h2><a href={href(entry)}>{entry.data.title}<ArrowUpRight aria-hidden="true"/></a></h2>
       </div>
       {'authors' in entry.data && <p>{entry.data.authors.join(', ')}</p>}
       {'journal' in entry.data && <p>{entry.data.journal}</p>}
-      <p>{results && 'result' in entry.data ? entry.data.result : entry.data.summary}</p>
+      <p>{entry.data.summary}</p>
     </div>
   </div>)}
   {!entries.length && <p class="empty">Опубликованных материалов пока нет.</p>}

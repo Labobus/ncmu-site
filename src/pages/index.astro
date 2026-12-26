@@ -6,7 +6,7 @@ import { ArrowRight, Sprout, ScanEye, Activity } from '@lucide/astro';
 import Listing from '../components/Listing.astro';
 import Draft from '../components/Draft.astro';
 import { about } from '../settings';
-import { sections, materials, href } from '../site';
+import { sections, materials } from '../site';
 
 const icons = { sprout: Sprout, vision: ScanEye, activity: Activity };
 const directions = await materials('research');
@@ -15,11 +15,11 @@ const pages = await sections();
 const facility = pages.find(page => page.slug === 'infrastructure')?.entry.data;
 const contacts = pages.find(page => page.slug === 'contacts')?.entry.data;
 ---
-<Base>
+<Base description="Научный центр мирового уровня «Агроинженерия будущего» ДГТУ. Исследования тепличных технологий, проекты лаборатории, публикации и контакты.">
   <Hero/>
   <section class="wrap section" id="research">
     <div class="section-title">
-      <h2 class="display"><a href="/research/">Научные направления</a></h2>
+      <h2 class="display"><a href="/about/">Научные направления</a></h2>
       <a class="link" href="/about/">Подробнее о центре <ArrowRight size={16}/></a>
     </div>
     <p class="mb-8 text-base leading-[1.55] sm:text-lg sm:leading-[1.55]">{about}</p>
@@ -27,17 +27,17 @@ const contacts = pages.find(page => page.slug === 'contacts')?.entry.data;
       {directions.map(entry => {
         const Icon = icons[entry.data.icon ?? 'sprout'];
         return <div><Icon size={28} stroke-width={1.5}/>{entry.data.draft && <Draft/>}
-          <h3><a href={href(entry)}>{entry.data.title}</a></h3><p>{entry.data.summary}</p></div>;
+          <h3>{entry.data.title}</h3><p>{entry.data.summary}</p></div>;
       })}
     </div>
   </section>
   <section class="wrap section border-t border-black/10" id="projects">
-    <div class="section-title"><h2 class="display">Ключевые проекты</h2><a class="link" href="/projects/">Все проекты <ArrowRight size={16}/></a></div>
+    <div class="section-title"><h2 class="display"><a href="/projects/">Ключевые проекты</a></h2><a class="link" href="/projects/">Все проекты <ArrowRight size={16}/></a></div>
     <ProjectGrid/>
   </section>
   {facility && <section class="wrap section border-t border-black/10">
     <div class="section-title">
-      <h2 class="display">{facility.draft && <Draft/>}{facility.title}</h2>
+      <h2 class="display">{facility.draft && <Draft/>}<a href="/infrastructure/">{facility.title}</a></h2>
       <a class="link" href="/infrastructure/">Подробнее об инфраструктуре <ArrowRight size={16}/></a>
     </div>
     <div class="facility">
@@ -47,7 +47,7 @@ const contacts = pages.find(page => page.slug === 'contacts')?.entry.data;
   </section>}
   <section class="wrap section latest-news border-t border-black/10">
     <div class="section-title">
-      <h2 class="display">Последние новости</h2>
+      <h2 class="display"><a href="/news/">Последние новости</a></h2>
       <a class="link" href="/news/">Все новости <ArrowRight size={16}/></a>
     </div>
     <Listing compact entries={news}/>
@@ -56,10 +56,14 @@ const contacts = pages.find(page => page.slug === 'contacts')?.entry.data;
     <div class="wrap section">
       <div>
         {contacts.draft && <Draft/>}
-        <h2 class="display">Сотрудничество</h2>
+        <h2 class="display"><a href="/contacts/#cooperation">Сотрудничество</a></h2>
         <p>{contacts.summary}</p>
       </div>
       <a class="action" href="/contacts/#cooperation">Форматы сотрудничества <ArrowRight size={18}/></a>
     </div>
   </section>}
 </Base>
+
+<style>
+  .display a:is(:hover, :focus-visible) {color:var(--green)}
+</style>

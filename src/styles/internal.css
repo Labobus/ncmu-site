@@ -4,7 +4,7 @@
 .crumbs a {flex:none}
 .crumbs a::after {content:'/';color:var(--muted);margin-left:12px}
 .crumbs span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.crumbs a:hover,.reading aside a:hover,.contact-list a:hover,.columns-three h3 a:hover {color:var(--green);text-decoration:underline;text-underline-offset:.2em}
+.crumbs a:hover,.reading aside a:hover,.contact-list a:hover {color:var(--green);text-decoration:underline;text-underline-offset:.2em}
 .page-heading h1 {margin-top:18px;font-size:clamp(1.5rem,3vw,2.125rem);max-width:38ch}
 .intro-text {font-size:1.0625rem;line-height:1.45;letter-spacing:-.025em;max-width:65ch;margin-bottom:22px}
 .internal .article p {margin-top:1em}

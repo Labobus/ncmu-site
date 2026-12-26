@@ -35,9 +35,7 @@ const { Content } = await render(entry);
       {'authors' in data && <p>{data.authors.join(', ')}</p>}
       {'journal' in data && <p>{data.journal}</p>}
       {'doi' in data && data.doi && <p><a href={'https://doi.org/' + data.doi}>DOI {data.doi}</a></p>}
-      {'number' in data && <p>Патент № {data.number} · Правообладатель — {data.holder}</p>}
       {'email' in data && data.email && <p><a href={'mailto:' + data.email}>{data.email}</a></p>}
-      {'website' in data && data.website && <p><a href={data.website}>Сайт партнёра ↗</a></p>}
       {'model' in data && data.model && <p>Модель {data.model}</p>}
       {entry.collection === 'news' ? <>
         <div class="news-body"><Content/></div>
@@ -45,7 +43,7 @@ const { Content } = await render(entry);
           <h2>Фотогалерея</h2>
           <div class="news-gallery">
             {entry.data.gallery.map(photo => (
-              <a href={photo.src}><img src={photo.src} alt={photo.alt} loading="lazy"/></a>
+              <a href={photo.src}><img decoding="async" src={import.meta.env.DEV ? photo.src : '/thumbs' + photo.src + '.webp'} alt={photo.alt} loading="lazy"/></a>
             ))}
           </div>
         </section>}

@@ -3,7 +3,6 @@ title: Адаптивное управление резанием
 order: 4
 code: FZNE-2025-0009
 draft: false
-research: [ru/machining]
 slide: Токарная обработка
 image:
   src: /images/lathe.webp
