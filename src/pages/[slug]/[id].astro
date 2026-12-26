@@ -1,0 +1,51 @@
+---
+import { render } from 'astro:content';
+import PageHeading from '../../components/PageHeading.astro';
+import ProjectMedia from '../../components/ProjectMedia.astro';
+import { catalogs } from '../../catalogs';
+import { detailPages, href, sections } from '../../site';
+import Base from '../../layouts/Base.astro';
+import Metadata from '../../components/Metadata.astro';
+import Draft from '../../components/Draft.astro';
+
+export async function getStaticPaths() { return detailPages(); }
+const { entry, parent, related } = Astro.props;
+const { data } = entry;
+const groups = (await sections()).map(({entry: page, slug}) => ({
+  title: page.data.title,
+  items: related.filter(item => catalogs[item.collection] === slug),
+})).filter(group => group.items.length);
+const { Content } = await render(entry);
+---
+<Base title={data.title} description={data.summary}>
+  <article class="wrap internal">
+    <PageHeading title={data.title} section={Astro.params.slug} parent={parent}/>
+    {data.draft && <Draft/>}
+    <div class="reading">
+    <div class="article">
+      {data.image && <img class="cover" src={data.image.src} alt={data.image.alt} />}
+      {'code' in data && <small>{data.code}{(data.categories.length || data.date) ? ' · ' : ''}</small>}
+      <Metadata entry={entry}/>
+      <p class="intro-text">{data.summary}</p>
+      {'authors' in data && <p>{data.authors.join(', ')}</p>}
+      {'journal' in data && <p>{data.journal}</p>}
+      {'doi' in data && data.doi && <p><a href={'https://doi.org/' + data.doi}>DOI {data.doi}</a></p>}
+      {'number' in data && <p>Патент № {data.number} · Правообладатель — {data.holder}</p>}
+      {'email' in data && data.email && <p><a href={'mailto:' + data.email}>{data.email}</a></p>}
+      {'website' in data && data.website && <p><a href={data.website}>Сайт партнёра ↗</a></p>}
+      {'model' in data && data.model && <p>Модель {data.model}</p>}
+      <Content/>
+      {entry.collection === 'projects' && <ProjectMedia data={entry.data}/>}
+      {'result' in data && data.result && <><h2 id="result">Результаты исследования{data.stage && " · " + data.stage}</h2><p>{data.result}</p></>}
+      {data.source && <p><a href={data.source}>Источник ↗</a></p>}
+    </div>
+    {groups.length > 0 && <aside aria-label="Связанные материалы">
+      {groups.map(group => <section>
+        <h2 class="eyebrow">{group.items[0].collection === 'team' && entry.collection === 'publications' ? 'Профили авторов' : group.title}</h2>
+        <ul>{group.items.map(item => <li>{item.data.draft && <Draft/>}
+          <a href={href(item)}>{item.data.title}</a></li>)}</ul>
+      </section>)}
+    </aside>}
+    </div>
+  </article>
+</Base>

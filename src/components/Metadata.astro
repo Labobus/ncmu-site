@@ -1,0 +1,13 @@
+---
+import type { Material } from '../site';
+interface Props { entry: Material }
+const { date, categories } = Astro.props.entry.data;
+const formatted = date?.length === 4 ? date : date && new Date(date).toLocaleDateString('ru-RU', {
+  year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC',
+});
+---
+{(date || categories.length > 0) && <small>
+  {date && <time datetime={date}>{formatted}</time>}
+  {'type' in Astro.props.entry.data && ' · ' + Astro.props.entry.data.type}
+  {date && categories.length > 0 && ' · '}{categories.join(' · ')}
+</small>}

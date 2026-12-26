@@ -1,0 +1,90 @@
+---
+import { parse, walkSync, TEXT_NODE } from 'ultrahtml';
+import { detailPages, href, sections } from '../site';
+import { contacts, center, university, about } from '../settings';
+
+function plainText(html = '') {
+  const parts: string[] = [];
+  walkSync(parse(html), node => {
+    if (node.type === TEXT_NODE && !['style', 'script'].includes(node.parent?.name))
+      parts.push(node.value);
+  });
+  return parts.join(' ');
+}
+
+const articles = (await detailPages()).map(({ props: {entry, parent} }) => {
+  const d = entry.data;
+  const text = [plainText(entry.rendered?.html), d.date, ...d.categories,
+    'code' in d && [d.code, d.result, d.stage],
+    'authors' in d && d.authors,
+    'journal' in d && [d.journal, d.type, d.doi],
+    'email' in d && d.email, 'model' in d && d.model,
+    'number' in d && [d.number, d.holder],
+  ].flat().filter(Boolean).join(' ');
+  return { title: d.title, summary: d.summary, text, url: href(entry), parent, draft: d.draft };
+});
+const pages = (await sections()).filter(page => page.slug !== 'search').map(({entry,slug}) => ({
+  title: entry.data.title, url: '/' + slug + '/', parent: 'Раздел', draft: entry.data.draft,
+  summary: entry.data.summary ?? '',
+  text: [plainText(entry.rendered?.html), slug === 'contacts' && Object.values(contacts).join(' '),
+    slug === 'about' && [center, university, about].join(' ')].filter(Boolean).join(' '),
+}));
+---
+<form role="search" class="site-search">
+  <label for="query">Поиск по названию, тексту, автору или шифру проекта</label>
+  <div><input id="query" name="q" type="search" required maxlength="160"/>
+    <button class="action">Найти</button></div>
+</form>
+<noscript>Включите JavaScript для поиска или выберите раздел в меню.</noscript>
+<p id="status" role="status" class="my-6"></p>
+<div id="matches" class="listing"></div>
+<script type="application/json" id="search-index" set:html={JSON.stringify([...pages, ...articles]).replaceAll('<', '\\u003c')}/>
+<script>
+  interface Item {title: string; summary: string; text: string; url: string; parent: string; draft: boolean}
+  const index: Item[] = JSON.parse(document.querySelector('#search-index')!.textContent!);
+  const input = document.querySelector<HTMLInputElement>('#query')!;
+  const matches = document.querySelector('#matches')!;
+  const status = document.querySelector('#status')!;
+  const normalize = (s: string) => s.toLowerCase().replaceAll('ё','е').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  const documents = index.map(item => ({
+    item, text: normalize([item.title, item.summary, item.text].join(' ')),
+  }));
+  function search() {
+    const query = normalize(input.value);
+    const words = query.split(' ');
+    matches.replaceChildren();
+    if (!query) {
+      status.textContent = input.value ? 'Введите слово или число.' : '';
+      return;
+    }
+    const found = documents.filter(({text}) => words.every(word => text.includes(word)))
+      .map(({item}) => item).sort((a,b) => Number(normalize(b.title).includes(query)) - Number(normalize(a.title).includes(query)));
+    status.textContent = found.length ? 'Найдено: ' + found.length : 'Ничего не найдено. Попробуйте другое слово или шифр проекта.';
+    for (const item of found) {
+      const row = document.createElement('div');
+      row.className = 'news';
+      const label = document.createElement('small');
+      label.textContent = item.parent + (item.draft ? ' · Черновик' : '');
+      const title = document.createElement('h2');
+      const link = document.createElement('a');
+      link.href = item.url;
+      link.textContent = item.title;
+      title.append(link);
+      row.append(label, title);
+      if (item.summary) {
+        const description = document.createElement('p');
+        description.textContent = item.summary;
+        row.append(description);
+      }
+      matches.append(row);
+    }
+  }
+  input.value = new URLSearchParams(location.search).get('q') ?? '';
+  input.addEventListener('input', search);
+  input.form!.addEventListener('submit', event => {
+    event.preventDefault();
+    history.replaceState(null, '', '?q=' + encodeURIComponent(input.value));
+    search();
+  });
+  search();
+</script>

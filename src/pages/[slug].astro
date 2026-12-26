@@ -1,0 +1,39 @@
+---
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ProjectGrid from '../components/ProjectGrid.astro';
+import Listing from '../components/Listing.astro';
+import Draft from '../components/Draft.astro';
+import PageHeading from '../components/PageHeading.astro';
+import Filters from '../components/Filters.astro';
+import Search from '../components/Search.astro';
+import { sections, materials } from '../site';
+import { catalogs, type Catalog } from '../catalogs';
+import { contacts, phoneHref } from '../settings';
+
+export async function getStaticPaths() {
+  return (await sections()).map(({slug, entry}) => ({params: {slug}, props: {entry}}));
+}
+const { entry } = Astro.props;
+const { slug } = Astro.params;
+const catalog = (Object.keys(catalogs) as Catalog[]).find(key => catalogs[key] === slug);
+const { Content } = await render(entry);
+const filters = catalog === 'projects' || catalog === 'publications' ? await materials(catalog) : [];
+---
+<Base title={entry.data.title} description={entry.data.summary}>
+  <article class="wrap internal">
+    <PageHeading title={entry.data.title} section={slug}/>
+    {entry.data.draft && <Draft/>}
+    {entry.data.summary && <p class="intro-text">{entry.data.summary}</p>}
+    {filters.length > 0 && <Filters entries={filters}/>}
+    {catalog === 'projects' ? <ProjectGrid/> : catalog && <Listing entries={await materials(catalog)}/>}
+    {slug === 'results' && <Listing results entries={(await materials('projects')).filter(item => item.data.result)}/>}
+    {slug === 'search' && <Search/>}
+    {slug === 'contacts' && <dl class="contact-list">
+      <div><dt>Адрес</dt><dd>{contacts.address}</dd></div>
+      <div><dt>Телефон</dt><dd><a href={phoneHref}>{contacts.phone}</a>, внутренний {contacts.extension}</dd></div>
+      <div><dt>Электронная почта</dt><dd><a href={'mailto:' + contacts.email}>{contacts.email}</a></dd></div>
+    </dl>}
+    <div class="article max-w-3xl"><Content /></div>
+  </article>
+</Base>

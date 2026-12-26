@@ -1,0 +1,25 @@
+:root {
+  --ink:#142029;
+  --muted:#52616d;
+  --white:#fff;
+  --forest:#103c34;
+  --night:#0c2723;
+  --green:#057456;
+  --lime:#9deace;
+  --mist:#f5f8f8;
+  --line:#dfe6e7;
+  --font:"Inter Variable",system-ui,sans-serif;
+  --title:clamp(1.5rem,2.2vw,1.75rem);
+  --subtitle:1.125rem;
+  --body:1rem;
+  --label:.75rem;
+  --gutter:clamp(16px,4vw,48px);
+  --max:1216px;
+  --section:clamp(2rem,3.2vw,2.75rem);
+  --gap:clamp(1rem,1.7vw,1.5rem);
+  --bar:64px;
+  --target:44px;
+  --round:9px;
+  --motion:200ms ease;
+  --focus:3px solid #21b88c;
+}

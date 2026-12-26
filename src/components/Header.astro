@@ -1,0 +1,42 @@
+---
+import { Menu, X, Search } from '@lucide/astro';
+import Brand from './Brand.astro';
+import { sections } from '../site';
+const pages = await sections();
+const links = pages.filter(({entry}) => entry.data.menu);
+---
+<header class="mast">
+  <div class="wrap bar">
+    <Brand/>
+    <nav aria-label="Основное меню" class="wide-nav">
+      {links.map(({entry,slug}) => (
+        <a href={`/${slug}/`} aria-current={Astro.url.pathname.startsWith(`/${slug}/`) ? 'page' : undefined}>
+          {entry.data.shortTitle ?? entry.data.title}
+        </a>
+      ))}
+    </nav>
+    <a class="search-link" href="/search/" aria-label="Поиск по сайту"><Search size={19}/></a>
+    <details class="mobile">
+      <summary aria-label="Меню"><Menu/><X/></summary>
+      <nav aria-label="Мобильное меню">
+
+        {pages.filter(page => page.slug !== "search").map(({entry,slug}) => <a href={`/${slug}/`}>{entry.data.shortTitle ?? entry.data.title}</a>)}
+      </nav>
+    </details>
+  </div>
+</header>
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('.mobile')!;
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && menu.open) {
+      menu.open = false;
+      menu.querySelector('summary')?.focus();
+    }
+  });
+  document.addEventListener('click', e => {
+    if (e.target instanceof Element && !e.target.closest('.mobile summary')) menu.open = false;
+  });
+  menu.addEventListener('focusout', e => {
+    if (e.relatedTarget instanceof Node && !menu.contains(e.relatedTarget)) menu.open = false;
+  });
+</script>

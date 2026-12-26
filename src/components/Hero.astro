@@ -1,0 +1,44 @@
+---
+import { ArrowLeft, ArrowRight } from '@lucide/astro';
+import { university, center } from '../settings';
+import { materials, href } from '../site';
+import Draft from './Draft.astro';
+const slides = (await materials('projects')).filter(entry => entry.data.slide);
+---
+<section class="wrap hero" aria-label="Исследования центра">
+  {slides.map((entry,i) => <img class:list={['scene',{active:!i}]} src={entry.data.image.src} fetchpriority={i?'low':'high'} alt=""/>)}
+  <div class="hero-inner">
+    <div class="intro">
+      <p class="eyebrow">Научный центр мирового уровня</p>
+      <h1>{center}</h1>
+      <p class="university">{university}</p>
+      <a class="action" href="/about/">О центре <ArrowRight size={16}/></a>
+    </div>
+    <div class="slidebar">
+      <div class="controls" hidden>
+        <button aria-label="Предыдущий слайд"><ArrowLeft size={17}/></button>
+        <button aria-label="Следующий слайд"><ArrowRight size={17}/></button>
+        <span class="count"><span class="counter">01</span> / {String(slides.length).padStart(2,'0')}</span>
+      </div>
+      <div aria-live="polite">
+        {slides.map((entry,i)=><a class="caption" hidden={i!==0} href={href(entry)}>{entry.data.draft && <Draft/>}{entry.data.slide}<ArrowRight size={15}/></a>)}
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  const hero = document.querySelector<HTMLElement>('.hero')!;
+  const images = hero.querySelectorAll('.scene');
+  const labels = hero.querySelectorAll<HTMLElement>('.caption');
+  let current = 0;
+  function change(step:number){
+    current = (current + step + images.length) % images.length;
+    images.forEach((image,i) => {
+      image.classList.toggle('active',i===current);
+      labels[i].hidden = i!==current;
+    });
+    hero.querySelector('.counter')!.textContent = String(current+1).padStart(2,'0');
+  }
+  hero.querySelector<HTMLElement>('.controls')!.hidden = images.length < 2;
+  hero.querySelectorAll('button').forEach((button,i)=>button.onclick=()=>change(i?1:-1));
+</script>

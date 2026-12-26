@@ -1,0 +1,17 @@
+---
+import { sections } from '../site';
+import { source, university, contacts, phoneHref } from '../settings';
+import Brand from './Brand.astro';
+---
+<footer>
+  <div class="wrap">
+    <div class="footer-main">
+      <div><Brand/><p class="mt-5 max-w-xs">{university}</p></div>
+      <nav aria-label="Разделы сайта">
+        {(await sections()).map(({slug,entry})=><a href={`/${slug}/`}>{entry.data.title}</a>)}
+      </nav>
+      <div class="grid gap-3 content-start"><a href={'mailto:' + contacts.email}>{contacts.email}</a><a href={phoneHref}>{contacts.phone}</a></div>
+    </div>
+    <div class="credits"><a href={source}>Центр на сайте ДГТУ ↗</a><span>Временные иллюстрации созданы с помощью ИИ и не изображают оборудование центра.</span></div>
+  </div>
+</footer>

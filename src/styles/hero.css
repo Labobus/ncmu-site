@@ -1,0 +1,40 @@
+.hero {
+  position:relative;
+  isolation:isolate;
+  margin-top:var(--gap);
+  background:var(--night);
+  color:white;
+  border-radius:16px;
+  overflow:hidden;
+}
+.scene,.hero::after {position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.scene {object-fit:cover;opacity:0;object-position:70% 50%;transition:opacity .5s ease}
+.scene.active {opacity:1}
+.hero::after {content:"";z-index:-1;background:linear-gradient(90deg,#031d1bf5,#041b19bb 40%,transparent 80%),linear-gradient(0deg,#00150f66,transparent 42%)}
+.hero-inner {padding:clamp(28px,3vw,42px) clamp(20px,4vw,56px)}
+.hero .eyebrow {color:#b4f7dc;letter-spacing:.1em}
+.hero .eyebrow::before {content:"";width:26px;height:2px;background:currentColor}
+.hero h1 {font-size:clamp(1.75rem,3.3vw,2.625rem);line-height:1.15;font-weight:700;letter-spacing:-.035em;margin:14px 0 10px}
+.university {font-size:1rem;color:#edf4f2;max-width:70%;text-wrap:balance}
+.hero .action {margin-top:26px;background:white;color:var(--forest)}
+.hero .action:hover {background:#d6f7ec}
+.slidebar,.controls,.caption {display:flex;align-items:center;gap:8px}
+.slidebar {position:absolute;right:24px;bottom:22px;flex-direction:row-reverse;gap:16px;font-size:.8125rem;font-weight:500}
+.controls {font-variant-numeric:tabular-nums}
+.controls button,.caption {background:#071d1caa;border:1px solid #ffffff50;border-radius:24px;height:36px;backdrop-filter:blur(8px)}
+.controls button {display:grid;place-items:center;width:36px}
+.caption {padding:0 14px}
+.controls button:hover,.caption:hover {background:var(--green)}
+.count {margin-left:4px;text-shadow:0 1px 3px #000}
+@media(max-width:850px){
+  .slidebar {position:static;margin-top:24px;justify-content:space-between;gap:6px;flex-wrap:wrap}
+  .hero-inner {padding-bottom:18px}
+  .hero::after {background:linear-gradient(90deg,#041a18eb,#03161366),linear-gradient(0deg,#041a1899,transparent)}
+  .university {max-width:26em;font-size:.9rem}
+}
+@media(max-width:420px){
+  .controls {gap:4px}
+  .count {display:none}
+  .caption {padding:0 9px;font-size:.75rem}
+  .hero h1 {font-size:1.625rem}
+}

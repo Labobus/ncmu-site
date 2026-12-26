@@ -1,0 +1,19 @@
+---
+import { href, filterData, type Material } from '../site';
+import Metadata from './Metadata.astro';
+import Draft from './Draft.astro';
+import { ArrowUpRight } from '@lucide/astro';
+interface Props { entries: Material[]; results?: boolean; compact?: boolean }
+const { entries, results, compact } = Astro.props;
+---
+<div class:list={['listing', {compact}]}>
+  {entries.map(entry => <div class="news" data-filters={filterData(entry)}>
+    {entry.data.draft && <Draft/>}
+    {results && 'code' in entry.data ? <small>{entry.data.code}{entry.data.stage && ' · ' + entry.data.stage}</small> : <Metadata entry={entry}/>}
+    <h2><a href={href(entry) + (results ? '#result' : '')}>{entry.data.title}<ArrowUpRight aria-hidden="true"/></a></h2>
+    {'authors' in entry.data && <p>{entry.data.authors.join(', ')}</p>}
+    {'journal' in entry.data && <p>{entry.data.journal}</p>}
+    <p>{results && 'result' in entry.data ? entry.data.result : entry.data.summary}</p>
+  </div>)}
+  {!entries.length && <p class="empty">Опубликованных материалов пока нет.</p>}
+</div>
